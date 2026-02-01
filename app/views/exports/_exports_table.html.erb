@@ -1,0 +1,26 @@
+<div class="card mt-4">
+  <div class="card-header">
+    <h5>Korábbi exportálások</h5>
+  </div>
+  <div class="card-body">
+    <% if @exports.any? %>
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Fájlnév</th>
+            <th>Állapot</th>
+            <th>Létrehozva</th>
+            <th>Művelet</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @exports.each do |export| %>
+            <%= render 'export_row', export: export %>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="text-muted">Még nincs exportálás.</p>
+    <% end %>
+  </div>
+</div>

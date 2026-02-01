@@ -1,0 +1,35 @@
+have_type: checking for rb_io_mode_t in ruby/io.h... -------------------- no
+
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" "gcc -o conftest.exe -IC:/Ruby33-x64/include/ruby-3.3.0/x64-mingw-ucrt -IC:/Ruby33-x64/include/ruby-3.3.0/ruby/backward -IC:/Ruby33-x64/include/ruby-3.3.0 -I.  -DFD_SETSIZE=2048 -D_WIN32_WINNT=0x0600 -D__MINGW_USE_VC2005_COMPAT -D_FILE_OFFSET_BITS=64  -O3 -fno-fast-math -fstack-protector-strong conftest.c  -L. -LC:/Ruby33-x64/lib -L. -pipe -s -fstack-protector-strong -Wl,--no-as-needed     -lx64-ucrt-ruby330  -lshell32 -lws2_32 -liphlpapi -limagehlp -lshlwapi -lbcrypt  "
+checked program was:
+/* begin */
+1: #include "ruby.h"
+2: 
+3: #include <winsock2.h>
+4: #include <windows.h>
+5: int main(int argc, char **argv)
+6: {
+7:   return !!argv[argc];
+8: }
+/* end */
+
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" "gcc -IC:/Ruby33-x64/include/ruby-3.3.0/x64-mingw-ucrt -IC:/Ruby33-x64/include/ruby-3.3.0/ruby/backward -IC:/Ruby33-x64/include/ruby-3.3.0 -I.  -DFD_SETSIZE=2048 -D_WIN32_WINNT=0x0600 -D__MINGW_USE_VC2005_COMPAT -D_FILE_OFFSET_BITS=64  -O3 -fno-fast-math -fstack-protector-strong   -c conftest.c"
+conftest.c:8:9: error: unknown type name 'rb_io_mode_t'; did you mean 'rb_mode_t'?
+    8 | typedef rb_io_mode_t conftest_type;
+      |         ^~~~~~~~~~~~
+      |         rb_mode_t
+checked program was:
+/* begin */
+1: #include "ruby.h"
+2: 
+3: #include <winsock2.h>
+4: #include <windows.h>
+5: #include <ruby/io.h>
+6: 
+7: /*top*/
+8: typedef rb_io_mode_t conftest_type;
+9: int conftestval[sizeof(conftest_type)?1:-1];
+/* end */
+
+--------------------
+

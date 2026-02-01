@@ -1,0 +1,11 @@
+<div id="<%= dom_id product %>">
+  <h5 class="card-title"><%= product.name %></h5>
+  <p class="card-text">
+    <strong>Ár:</strong>
+    <span class="text-success"><%= number_to_currency(product.price, unit: "Ft ", separator: ",", delimiter: " ", format: "%n %u") %></span>
+  </p>
+  <p class="card-text">
+    <strong>Gyártó:</strong>
+    <span class="badge bg-secondary"><%= product.made %></span>
+  </p>
+</div>

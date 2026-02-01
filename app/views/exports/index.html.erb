@@ -1,0 +1,68 @@
+<div class="container mt-4">
+  <%= render 'shared/flash_messages' %>
+
+  <h1>Termékek exportálása CSV-be</h1>
+
+  <%= render 'filter_form' %>
+  <%= render 'exports_table' %>
+</div>
+
+<%= javascript_tag do %>
+  const STATUS_UPDATE_INTERVAL = 3000;
+  
+  function updateExportRow(row, data) {
+    const cells = {
+      filename: row.querySelector('.export-filename'),
+      status: row.querySelector('.export-status'),
+      info: row.querySelector('.export-info')
+    };
+    
+    row.setAttribute('data-filename', data.filename);
+    
+    const statusTemplates = {
+      completed: {
+        filename: `<a href="${data.download_path}" download="${data.filename}" class="text-decoration-none text-primary fw-bold">${data.filename} - Elkészült</a>`,
+        status: '<span class="badge bg-success">Kész</span>',
+        info: '<span class="text-success fw-bold">✓ Letölthető</span>'
+      },
+      failed: {
+        filename: `<a href="${data.download_path}" download="${data.filename}" class="text-decoration-none text-danger fw-bold">${data.filename} - Hiba</a>`,
+        status: '<span class="badge bg-danger">Hiba</span>',
+        info: '<span class="text-danger fw-bold">✗ Sikertelen</span>'
+      },
+      processing: {
+        filename: `<span class="text-muted">${data.filename} - Folyamatban a generálás</span>`,
+        status: '<span class="badge bg-warning text-dark"><span class="spinner-border spinner-border-sm me-1"></span> Folyamatban...</span>',
+        info: '<span class="text-warning">⏳ Generálás...</span>'
+      }
+    };
+    
+    const template = statusTemplates[data.status];
+    if (template) {
+      cells.filename.innerHTML = template.filename;
+      cells.status.innerHTML = template.status;
+      cells.info.innerHTML = template.info;
+    }
+  }
+  
+  function checkExportStatus() {
+    document.querySelectorAll('[data-filename]').forEach(row => {
+      const filename = row.getAttribute('data-filename');
+      const statusBadge = row.querySelector('.export-status');
+      
+      if (statusBadge?.textContent.includes('Folyamatban')) {
+        fetch(`/exports/status/${encodeURIComponent(filename)}`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.status !== 'not_found') {
+              updateExportRow(row, data);
+            }
+          })
+          .catch(error => console.error('Export status check failed:', error));
+      }
+    });
+  }
+  
+  setInterval(checkExportStatus, STATUS_UPDATE_INTERVAL);
+  setTimeout(checkExportStatus, 1000);
+<% end %>

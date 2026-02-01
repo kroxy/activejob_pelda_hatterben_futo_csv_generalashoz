@@ -1,0 +1,35 @@
+<tr data-filename="<%= export.filename %>">
+  <td class="export-filename">
+    <% if export.status == 'completed' %>
+      <%= link_to "#{export.filename} - Elkészült", "/exports/#{export.filename}", download: export.filename, class: "text-decoration-none text-primary fw-bold" %>
+    <% elsif export.status == 'failed' %>
+      <%= link_to "#{export.filename} - Hiba", "/exports/#{export.filename}", download: export.filename, class: "text-decoration-none text-danger fw-bold" %>
+    <% else %>
+      <span class="text-muted"><%= export.filename %> - Folyamatban a generálás</span>
+    <% end %>
+  </td>
+  <td>
+    <% case export.status %>
+    <% when 'processing' %>
+      <span class="badge bg-warning text-dark export-status">
+        <span class="spinner-border spinner-border-sm me-1"></span>
+        Folyamatban...
+      </span>
+    <% when 'completed' %>
+      <span class="badge bg-success export-status">Kész</span>
+    <% when 'failed' %>
+      <span class="badge bg-danger export-status">Hiba</span>
+    <% end %>
+  </td>
+  <td><%= export.created_at.strftime('%Y-%m-%d %H:%M:%S') %></td>
+  <td class="export-info">
+    <% case export.status %>
+    <% when 'completed' %>
+      <span class="text-success fw-bold">✓ Letölthető</span>
+    <% when 'processing' %>
+      <span class="text-warning">⏳ Generálás...</span>
+    <% when 'failed' %>
+      <span class="text-danger fw-bold">✗ Sikertelen</span>
+    <% end %>
+  </td>
+</tr>

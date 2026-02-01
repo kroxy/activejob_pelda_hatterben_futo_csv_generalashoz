@@ -1,0 +1,45 @@
+pkg_config: checking for pkg-config for yaml-0.1... -------------------- ["-IC:/Ruby33-x64/msys64/ucrt64/bin/../include ", "-LC:/Ruby33-x64/msys64/ucrt64/bin/../lib", "-lyaml"]
+
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" x86_64-w64-mingw32-pkg-config --exists yaml-0.1
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" x86_64-w64-mingw32-pkg-config --libs yaml-0.1 |
+=> "-LC:/Ruby33-x64/msys64/ucrt64/bin/../lib -lyaml\n"
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" "gcc -o conftest.exe -IC:/Ruby33-x64/include/ruby-3.3.0/x64-mingw-ucrt -IC:/Ruby33-x64/include/ruby-3.3.0/ruby/backward -IC:/Ruby33-x64/include/ruby-3.3.0 -I.  -DFD_SETSIZE=2048 -D_WIN32_WINNT=0x0600 -D__MINGW_USE_VC2005_COMPAT -D_FILE_OFFSET_BITS=64  -DYAML_DECLARE_STATIC -O3 -fno-fast-math -fstack-protector-strong conftest.c  -L. -LC:/Ruby33-x64/lib -L. -pipe -s -fstack-protector-strong -Wl,--no-as-needed     -lx64-ucrt-ruby330  -lshell32 -lws2_32 -liphlpapi -limagehlp -lshlwapi -lbcrypt  "
+checked program was:
+/* begin */
+1: #include "ruby.h"
+2: 
+3: #include <winsock2.h>
+4: #include <windows.h>
+5: int main(int argc, char **argv)
+6: {
+7:   return !!argv[argc];
+8: }
+/* end */
+
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" "gcc -o conftest.exe -IC:/Ruby33-x64/include/ruby-3.3.0/x64-mingw-ucrt -IC:/Ruby33-x64/include/ruby-3.3.0/ruby/backward -IC:/Ruby33-x64/include/ruby-3.3.0 -I.  -DFD_SETSIZE=2048 -D_WIN32_WINNT=0x0600 -D__MINGW_USE_VC2005_COMPAT -D_FILE_OFFSET_BITS=64  -DYAML_DECLARE_STATIC -O3 -fno-fast-math -fstack-protector-strong conftest.c  -L. -LC:/Ruby33-x64/lib -L. -pipe -s -fstack-protector-strong -Wl,--no-as-needed     -lx64-ucrt-ruby330 -LC:/Ruby33-x64/msys64/ucrt64/bin/../lib -lyaml -lshell32 -lws2_32 -liphlpapi -limagehlp -lshlwapi -lbcrypt  "
+checked program was:
+/* begin */
+1: #include "ruby.h"
+2: 
+3: #include <winsock2.h>
+4: #include <windows.h>
+5: int main(int argc, char **argv)
+6: {
+7:   return !!argv[argc];
+8: }
+/* end */
+
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" x86_64-w64-mingw32-pkg-config --cflags-only-I yaml-0.1 |
+=> "-IC:/Ruby33-x64/msys64/ucrt64/bin/../include\n"
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" x86_64-w64-mingw32-pkg-config --cflags-only-other yaml-0.1 |
+=> "\n"
+PATH=".;C:/Ruby33-x64/lib;C:\Ruby33-x64\bin;C:\Ruby33-x64\msys64\ucrt64\bin;C:\Ruby33-x64\msys64\usr\bin;C:\Users\Tibi\AppData\Local\Programs\Verdent\resources\bin\verdent_deck\_internal\pywin32_system32;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\nodejs\;C:\Program Files (x86)\Yarn\bin\;C:\Program Files\Git\cmd;C:\Ruby33-x64\bin;C:\RailsInstaller\Ruby3.1.2\bin;C:\Ruby34-x64\bin;C:\Users\Tibi\AppData\Local\Microsoft\WindowsApps;C:\Users\Tibi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Tibi\AppData\Roaming\npm;C:\Users\Tibi\AppData\Local\Yarn\bin" x86_64-w64-mingw32-pkg-config --libs-only-l yaml-0.1 |
+=> "-lyaml\n"
+package configuration for yaml-0.1
+incflags: -IC:/Ruby33-x64/msys64/ucrt64/bin/../include
+cflags: 
+ldflags: -LC:/Ruby33-x64/msys64/ucrt64/bin/../lib
+libs: -lyaml
+
+--------------------
+

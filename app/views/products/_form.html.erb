@@ -1,0 +1,31 @@
+<%= form_with(model: product) do |form| %>
+  <% if product.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <h4 class="alert-heading"><%= pluralize(product.errors.count, "hiba") %> miatt nem menthető a termék:</h4>
+      <ul>
+        <% product.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :name, "Név", class: "form-label" %>
+    <%= form.text_field :name, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :price, "Ár", class: "form-label" %>
+    <%= form.text_field :price, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :made, "Gyártó", class: "form-label" %>
+    <%= form.text_field :made, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.submit "Mentés", class: "btn btn-primary" %>
+  </div>
+<% end %>

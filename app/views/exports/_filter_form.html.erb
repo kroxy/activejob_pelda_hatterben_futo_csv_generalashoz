@@ -1,0 +1,33 @@
+<div class="card mt-4">
+  <div class="card-header">
+    <h5>Szűrési feltételek</h5>
+  </div>
+  <div class="card-body">
+    <%= form_with url: exports_path, method: :post, class: "row g-3" do |f| %>
+      <div class="col-md-6">
+        <%= label_tag :name, "Termék neve", class: "form-label" %>
+        <%= text_field_tag :name, params[:name], class: "form-control", placeholder: "pl. Samsung" %>
+      </div>
+
+      <div class="col-md-3">
+        <%= label_tag :min_price, "Minimum ár", class: "form-label" %>
+        <%= number_field_tag :min_price, params[:min_price], class: "form-control", placeholder: "0" %>
+      </div>
+
+      <div class="col-md-3">
+        <%= label_tag :max_price, "Maximum ár", class: "form-label" %>
+        <%= number_field_tag :max_price, params[:max_price], class: "form-control", placeholder: "100000" %>
+      </div>
+
+      <div class="col-md-6">
+        <%= label_tag :made, "Gyártó ország", class: "form-label" %>
+        <%= text_field_tag :made, params[:made], class: "form-control", placeholder: "pl. Magyarország" %>
+      </div>
+
+      <div class="col-12">
+        <%= submit_tag "CSV exportálás indítása", class: "btn btn-primary" %>
+        <%= link_to "Vissza a termékekhez", products_path, class: "btn btn-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

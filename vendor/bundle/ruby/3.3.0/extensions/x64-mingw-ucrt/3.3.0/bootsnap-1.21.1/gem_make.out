@@ -1,0 +1,23 @@
+current directory: C:/rails_projectek/teszt_webaruhaz/vendor/bundle/ruby/3.3.0/gems/bootsnap-1.21.1/ext/bootsnap
+C:/Ruby33-x64/bin/ruby.exe extconf.rb
+checking for fdatasync() in unistd.h... no
+checking for fstatat() in sys/stat.h... no
+checking for whether -O3 is accepted as CFLAGS... yes
+checking for whether -std=c99 is accepted as CFLAGS... yes
+creating Makefile
+
+current directory: C:/rails_projectek/teszt_webaruhaz/vendor/bundle/ruby/3.3.0/gems/bootsnap-1.21.1/ext/bootsnap
+make DESTDIR\= sitearchdir\=./.gem.20260201-9620-q4yr9j sitelibdir\=./.gem.20260201-9620-q4yr9j clean
+
+current directory: C:/rails_projectek/teszt_webaruhaz/vendor/bundle/ruby/3.3.0/gems/bootsnap-1.21.1/ext/bootsnap
+make DESTDIR\= sitearchdir\=./.gem.20260201-9620-q4yr9j sitelibdir\=./.gem.20260201-9620-q4yr9j
+generating bootsnap-x64-mingw-ucrt.def
+compiling bootsnap.c
+linking shared-object bootsnap/bootsnap.so
+
+current directory: C:/rails_projectek/teszt_webaruhaz/vendor/bundle/ruby/3.3.0/gems/bootsnap-1.21.1/ext/bootsnap
+make DESTDIR\= sitearchdir\=./.gem.20260201-9620-q4yr9j sitelibdir\=./.gem.20260201-9620-q4yr9j install
+/usr/bin/install -c -m 0755 bootsnap.so ./.gem.20260201-9620-q4yr9j/bootsnap
+
+current directory: C:/rails_projectek/teszt_webaruhaz/vendor/bundle/ruby/3.3.0/gems/bootsnap-1.21.1/ext/bootsnap
+make DESTDIR\= sitearchdir\=./.gem.20260201-9620-q4yr9j sitelibdir\=./.gem.20260201-9620-q4yr9j clean
