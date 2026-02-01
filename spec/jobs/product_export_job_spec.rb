@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe ProductExportJob, type: :job do
   let(:filename) { 'termekek_test_folyamatban.csv' }
   let(:file_path) { Rails.public_path.join('exports', filename) }
-  let(:ready_filename) { 'termekek_test_kész.csv' }
+  let(:ready_filename) { 'termekek_test_kesz.csv' }
   let(:ready_file_path) { Rails.public_path.join('exports', ready_filename) }
 
   before do

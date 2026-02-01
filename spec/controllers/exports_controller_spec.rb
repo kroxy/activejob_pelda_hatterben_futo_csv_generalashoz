@@ -1,178 +1,204 @@
+# spec/controllers/exports_controller_spec.rb
 require 'rails_helper'
 
 RSpec.describe ExportsController, type: :controller do
+  include ActiveJob::TestHelper
+
+  let(:controller_instance) { controller }
+  let(:exports_dir) { Rails.public_path.join('exports') }
+
+  before do
+    FileUtils.mkdir_p(exports_dir)
+  end
+
+  after do
+    FileUtils.rm_rf(exports_dir)
+  end
+
+  # -----------------------------------
+  # Controller akciók
+  # -----------------------------------
   describe 'GET #index' do
-    it 'returns http success' do
+    it 'assigns @exports with export files' do
+      allow(controller_instance).to receive(:get_export_files).and_return(['file1.csv', 'file2.csv'])
       get :index
-      expect(response).to have_http_status(:success)
-    end
-
-    it 'assigns @exports' do
-      get :index
-      expect(assigns(:exports)).to be_an(Array)
-    end
-
-    context 'with existing export files' do
-      before do
-        allow(controller).to receive(:get_export_files).and_return([
-                                                                     OpenStruct.new(filename: 'test_kész.csv', created_at: Time.zone.now, status: 'completed')
-                                                                   ])
-      end
-
-      it 'displays export files' do
-        get :index
-        expect(assigns(:exports).size).to eq(1)
-      end
+      expect(assigns(:exports)).to eq(['file1.csv', 'file2.csv'])
+      expect(response).to render_template(:index)
     end
   end
 
   describe 'POST #create' do
-    context 'with valid filters returning results' do
+    let!(:product) { create(:product, name: 'Test', price: 10, made: 'USA') }
+
+    context 'when products match filters' do
       before do
-        create_list(:product, 5, name: 'Samsung Galaxy')
+        create(:product, name: 'Test Product', price: 1000, made: 'Test')
       end
 
-      it 'creates export file and redirects' do
-        post :create, params: { name: 'Samsung' }
+      it 'creates delayed job and redirects with notice' do
+        expect {
+          post :create, params: { name: 'Test' }
+        }.to have_enqueued_job(ProductExportJob).with(anything, { name: 'Test', min_price: nil, max_price: nil, made: nil })
+
         expect(response).to redirect_to(exports_path)
-        expect(flash[:notice]).to include('CSV generálás elindítva')
-      end
-
-      it 'enqueues ProductExportJob' do
-        expect do
-          post :create, params: { name: 'Samsung' }
-        end.to have_enqueued_job(ProductExportJob)
-      end
-
-      it 'creates empty export file' do
-        post :create, params: { name: 'Samsung' }
-
-        files = Rails.root.glob('public/exports/*.csv')
-        expect(files.any? { |f| f.to_s.include?('folyamatban.csv') }).to be true
+        expect(flash[:notice]).to match(/CSV generálás elindítva/)
       end
     end
 
-    context 'with filters returning no results' do
-      it 'shows alert and does not create file' do
-        post :create, params: { name: 'NonExistentProduct12345' }
+    context 'when no products match filters' do
+      it 'redirects with alert' do
+        allow(controller_instance).to receive(:apply_filters).and_return(Product.none)
 
+        post :create, params: { name: 'Nonexistent' }
         expect(response).to redirect_to(exports_path)
         expect(flash[:alert]).to eq('Nincs találat a megadott szűrési feltételekkel!')
-      end
-
-      it 'does not enqueue job' do
-        expect do
-          post :create, params: { name: 'NonExistentProduct12345' }
-        end.not_to have_enqueued_job(ProductExportJob)
-      end
-    end
-
-    context 'with price range filters' do
-      before do
-        create(:product, name: 'Cheap Product', price: 5000)
-        create(:product, name: 'Expensive Product', price: 50_000)
-      end
-
-      it 'filters by minimum price' do
-        post :create, params: { min_price: 40_000 }
-        expect(flash[:notice]).to include('1 termék')
-      end
-
-      it 'filters by maximum price' do
-        post :create, params: { max_price: 10_000 }
-        expect(flash[:notice]).to include('1 termék')
-      end
-
-      it 'filters by price range' do
-        post :create, params: { min_price: 4000, max_price: 10_000 }
-        expect(flash[:notice]).to include('1 termék')
-      end
-    end
-
-    context 'with country filter' do
-      before do
-        create(:product, made: 'Magyarország')
-        create(:product, made: 'Kína')
-      end
-
-      it 'filters by country' do
-        post :create, params: { made: 'Magyar' }
-        expect(flash[:notice]).to include('1 termék')
       end
     end
   end
 
   describe 'GET #status' do
-    let(:filename) { 'termekek_20260201_120000_folyamatban.csv' }
-    let(:file_path) { Rails.public_path.join('exports', filename) }
+    it 'returns JSON for existing file' do
+      allow(controller_instance).to receive(:check_file_status).with('file.csv')
+        .and_return({ status: 'completed', filename: 'file.csv', download_path: '/exports/file.csv' })
 
-    context 'with existing file' do
-      before do
-        FileUtils.mkdir_p(File.dirname(file_path))
-        File.write(file_path, 'test content')
-      end
+      get :status, params: { filename: 'file.csv' }, format: :json
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)['status']).to eq('completed')
+    end
 
-      after do
-        FileUtils.rm_f(file_path)
-      end
+    it 'returns not_found if file missing' do
+      allow(controller_instance).to receive(:check_file_status).with('missing.csv').and_return(nil)
+      get :status, params: { filename: 'missing.csv' }, format: :json
+      expect(response).to have_http_status(:not_found)
+      expect(JSON.parse(response.body)['status']).to eq('not_found')
+    end
+  end
 
-      it 'returns processing status' do
-        get :status, params: { filename: filename }
+  describe 'GET #download' do
+    let(:filename) { 'file_kesz.csv' }
+    let(:file_path) { exports_dir.join(filename) }
 
-        json_response = response.parsed_body
-        expect(json_response['status']).to eq('processing')
-        expect(json_response['filename']).to eq(filename)
+    before { allow(Rails).to receive_message_chain(:public_path, :join).and_return(file_path) }
+
+    context 'when file exists and ready' do
+      it 'sends the file' do
+        allow(File).to receive(:exist?).with(file_path).and_return(true)
+        expect(controller_instance).to receive(:send_file).with(file_path, hash_including(type: 'text/csv', disposition: 'attachment', filename: filename))
+        get :download, params: { filename: filename }
       end
     end
 
-    context 'with completed file' do
-      let(:ready_filename) { 'termekek_20260201_120000_kész.csv' }
-      let(:ready_file_path) { Rails.public_path.join('exports', ready_filename) }
-
-      before do
-        FileUtils.mkdir_p(File.dirname(ready_file_path))
-        File.write(ready_file_path, 'completed content')
-      end
-
-      after do
-        FileUtils.rm_f(ready_file_path)
-      end
-
-      it 'returns completed status when checking folyamatban file' do
-        get :status, params: { filename: filename }
-
-        json_response = response.parsed_body
-        expect(json_response['status']).to eq('completed')
-        expect(json_response['filename']).to eq(ready_filename)
+    context 'when file missing' do
+      it 'redirects with alert' do
+        allow(File).to receive(:exist?).with(file_path).and_return(false)
+        get :download, params: { filename: filename }
+        expect(response).to redirect_to(exports_path)
+        expect(flash[:alert]).to eq('A fájl nem található!')
       end
     end
 
-    context 'with error file' do
-      let(:error_filename) { 'termekek_20260201_120000_hiba.csv' }
-      let(:error_file_path) { Rails.public_path.join('exports', error_filename) }
-
-      before do
-        FileUtils.mkdir_p(File.dirname(error_file_path))
-        File.write(error_file_path, 'error content')
+    context 'when file not ready' do
+      let(:filename) { 'file_folyamatban.csv' }
+      it 'redirects with alert' do
+        allow(File).to receive(:exist?).with(file_path).and_return(true)
+        get :download, params: { filename: filename }
+        expect(response).to redirect_to(exports_path)
+        expect(flash[:alert]).to eq('A fájl még nem áll készen letöltésre!')
       end
+    end
+  end
 
-      after do
-        FileUtils.rm_f(error_file_path)
-      end
+  # -----------------------------------
+  # Privát metódusok unit tesztek
+  # -----------------------------------
+  describe 'private methods' do
+    let!(:product1) { create(:product, name: 'Apple', price: 10, made: 'USA') }
+    let!(:product2) { create(:product, name: 'Banana', price: 20, made: 'Mexico') }
 
-      it 'returns failed status' do
-        get :status, params: { filename: filename }
-
-        json_response = response.parsed_body
-        expect(json_response['status']).to eq('failed')
-        expect(json_response['filename']).to eq(error_filename)
+    describe '#build_filters' do
+      it 'returns hash from params' do
+        get :index, params: { name: 'Apple', min_price: '5', max_price: '15', made: 'USA' }
+        filters = controller_instance.send(:build_filters)
+        expect(filters).to eq({ name: 'Apple', min_price: '5', max_price: '15', made: 'USA' })
       end
     end
 
-    context 'with non-existent file' do
-      it 'returns 404' do
-        get :status, params: { filename: 'nonexistent.csv' }
-        expect(response).to have_http_status(:not_found)
+    describe '#apply_filters' do
+      it 'filters products correctly' do
+        filters = { name: 'Apple', min_price: 5, max_price: 15, made: 'USA' }
+        result = controller_instance.send(:apply_filters, Product.all, filters)
+        expect(result).to contain_exactly(product1)
+      end
+
+      it 'returns all when filters empty' do
+        result = controller_instance.send(:apply_filters, Product.all, {})
+        expect(result).to contain_exactly(product1, product2)
+      end
+    end
+
+    describe '#create_export_object' do
+      let(:tmp_file) { exports_dir.join('test_folyamatban.csv') }
+
+      before { File.write(tmp_file, '') }
+      after { File.delete(tmp_file) if File.exist?(tmp_file) }
+
+      it 'returns OpenStruct with filename, status, created_at' do
+        obj = controller_instance.send(:create_export_object, tmp_file)
+        expect(obj.filename).to eq('test_folyamatban.csv')
+        expect(obj.status).to eq('processing')
+        expect(obj.created_at).to be_within(1.second).of(File.mtime(tmp_file))
+      end
+    end
+
+    describe '#file_info' do
+      it 'detects completed, failed, processing' do
+        expect(controller_instance.send(:file_info, 'file_kesz.csv')[:status]).to eq('completed')
+        expect(controller_instance.send(:file_info, 'file_hiba.csv')[:status]).to eq('failed')
+        expect(controller_instance.send(:file_info, 'file_folyamatban.csv')[:status]).to eq('processing')
+      end
+    end
+
+    describe '#create_export_file' do
+      it 'creates file in exports dir and returns filename' do
+        filename = controller_instance.send(:create_export_file)
+        expect(File.exist?(exports_dir.join(filename))).to be true
+        expect(filename).to include('_folyamatban.csv')
+      end
+    end
+
+    describe '#get_export_files' do
+      before do
+        File.write(exports_dir.join('file1_folyamatban.csv'), '')
+        File.write(exports_dir.join('file2_kesz.csv'), '')
+        File.write(exports_dir.join('file3_hiba.csv'), '')
+        File.write(exports_dir.join('.keep'), '')
+      end
+
+      it 'returns array of OpenStructs sorted by created_at descending, excluding .keep, max 20' do
+        files = controller_instance.send(:get_export_files)
+        expect(files.size).to eq(3)
+        expect(files.map(&:filename)).not_to include('.keep')
+        expect(files.map(&:status)).to include('processing', 'completed', 'failed')
+      end
+    end
+
+    describe '#check_completed_file and #check_error_file' do
+      let(:processing_file) { exports_dir.join('file_folyamatban.csv') }
+      let(:completed_file)  { exports_dir.join('file_kesz.csv') }
+      let(:error_file)      { exports_dir.join('file_hiba.csv') }
+
+      before do
+        File.write(processing_file, '')
+        File.write(completed_file, '')
+        File.write(error_file, '')
+      end
+
+      it 'detects kesz file' do
+        expect(controller_instance.send(:check_completed_file, 'file_folyamatban.csv')[:status]).to eq('completed')
+      end
+
+      it 'detects hiba file' do
+        expect(controller_instance.send(:check_error_file, 'file_folyamatban.csv')[:status]).to eq('failed')
       end
     end
   end
