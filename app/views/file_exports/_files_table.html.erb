@@ -1,0 +1,42 @@
+<% if export_files.any? %>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Fájlnév</th>
+        <th>Állapot</th>
+        <th>Méret</th>
+        <th>Létrehozva</th>
+        <th>Műveletek</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% export_files.each do |file| %>
+        <% is_completed = file.filename.include?('_kesz') %>
+        <% is_in_progress = file.filename.include?('_folyamatban') %>
+        <tr>
+          <td><%= file.filename %></td>
+          <td>
+            <% if is_completed %>
+              <span class="badge bg-success">Kesz</span>
+            <% elsif is_in_progress %>
+              <span class="badge bg-warning text-dark">Folyamatban</span>
+            <% else %>
+              <span class="badge bg-secondary">Ismeretlen</span>
+            <% end %>
+          </td>
+          <td><%= number_to_human_size(file.size) %></td>
+          <td><%= file.created_at.strftime('%Y-%m-%d %H:%M:%S') %></td>
+          <td>
+            <% if is_completed %>
+              <%= link_to 'Letöltés', file_exports_download_path(filename: file.filename), class: 'btn btn-sm btn-success' %>
+            <% elsif is_in_progress %>
+              <button class="btn btn-sm btn-secondary" disabled>Folyamatban...</button>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="text-muted">Még nincs exportált fájl.</p>
+<% end %>

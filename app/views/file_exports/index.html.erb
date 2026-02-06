@@ -1,0 +1,77 @@
+<div class="container mt-4">
+  <%= render 'shared/flash_messages' %>
+
+  <h1>File Export - Háttérben futó CSV generálás</h1>
+
+  <div class="card mt-4">
+    <div class="card-body">
+      <h5 class="card-title">Szűrési feltételek</h5>
+      <%= form_with url: file_exports_export_path, method: :post, local: true, class: 'row g-3' do |f| %>
+        <div class="col-md-4">
+          <%= label_tag :name, 'Termék név', class: 'form-label' %>
+          <%= text_field_tag :name, nil, class: 'form-control', placeholder: 'pl. Samsung' %>
+        </div>
+        <div class="col-md-3">
+          <%= label_tag :min_price, 'Min. ár', class: 'form-label' %>
+          <%= number_field_tag :min_price, nil, class: 'form-control', placeholder: '0' %>
+        </div>
+        <div class="col-md-3">
+          <%= label_tag :max_price, 'Max. ár', class: 'form-label' %>
+          <%= number_field_tag :max_price, nil, class: 'form-control', placeholder: '100000' %>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <%= submit_tag 'Export indítása', class: 'btn btn-primary w-100' %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="card-body">
+      <h5 class="card-title">
+        Exportált Fájlok 
+        <span class="badge bg-secondary" id="refresh-indicator">Auto-frissítés: 5s</span>
+      </h5>
+      <div id="export-files-list">
+        <%= render 'file_exports/files_table', export_files: @export_files %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let refreshInterval = null;
+  let countdown = 5;
+
+  function updateFilesList() {
+    fetch('<%= file_exports_list_path %>', {
+      headers: {
+        'Accept': 'text/html',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => response.text())
+    .then(html => {
+      document.getElementById('export-files-list').innerHTML = html;
+      countdown = 5;
+    })
+    .catch(error => console.error('Error:', error));
+  }
+
+  function updateCountdown() {
+    document.getElementById('refresh-indicator').textContent = `Auto-frissítés: ${countdown}s`;
+    countdown--;
+    if (countdown < 0) {
+      countdown = 5;
+    }
+  }
+
+  // Start auto-refresh
+  refreshInterval = setInterval(updateFilesList, 5000);
+  setInterval(updateCountdown, 1000);
+
+  // Stop on page unload
+  window.addEventListener('beforeunload', () => {
+    clearInterval(refreshInterval);
+  });
+</script>
